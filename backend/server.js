@@ -16,8 +16,7 @@ const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:3000',
   'https://msiportfolio.netlify.app',
-  // Add your Render frontend URL here if applicable
-  process.env.FRONTEND_URL,
+  process.env.FRONTEND_URL
 ].filter(Boolean);
 
 app.use(cors({
