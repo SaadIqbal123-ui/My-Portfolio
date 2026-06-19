@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: portfolio-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DATABASE_URL
+        sync: false   # Set this manually in Render dashboard
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false   # Set this manually in Render dashboard
+      - key: CLOUDINARY_API_KEY
+        sync: false   # Set this manually in Render dashboard
+      - key: CLOUDINARY_API_SECRET
+        sync: false   # Set this manually in Render dashboard
+      - key: EMAIL_USER
+        sync: false   # Set this manually in Render dashboard
+      - key: EMAIL_PASS
+        sync: false   # Set this manually in Render dashboard
+      # Firebase credentials (choose one approach):
+      # Option A: Full JSON string
+      - key: FIREBASE_SERVICE_ACCOUNT_KEY
+        sync: false   # Paste the entire serviceAccountKey.json content as a JSON string
+      # Option B: Individual fields (uncomment if using this approach)
+      # - key: FIREBASE_PROJECT_ID
+      #   sync: false
+      # - key: FIREBASE_PRIVATE_KEY
+      #   sync: false
+      # - key: FIREBASE_CLIENT_EMAIL
+      #   sync: false
+      # Optional: if you deploy frontend on Render too
+      # - key: FRONTEND_URL
+      #   sync: false
+    healthCheckPath: /api/health
