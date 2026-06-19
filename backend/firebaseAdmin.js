@@ -19,11 +19,21 @@ function buildServiceAccount() {
     );
   }
 
+  let privateKey = FIREBASE_PRIVATE_KEY.trim();
+  // Strip outer quotes if they were pasted accidentally
+  if (privateKey.startsWith('"') && privateKey.endsWith('"')) {
+    privateKey = privateKey.slice(1, -1);
+  }
+  if (privateKey.startsWith("'") && privateKey.endsWith("'")) {
+    privateKey = privateKey.slice(1, -1);
+  }
+  // Restore newlines
+  privateKey = privateKey.replace(/\\n/g, '\n').trim();
+
   return {
     type: 'service_account',
     project_id: FIREBASE_PROJECT_ID,
-    // Cloud providers escape newlines as \n in env vars — restore them here
-    private_key: FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+    private_key: privateKey,
     client_email: FIREBASE_CLIENT_EMAIL,
   };
 }
