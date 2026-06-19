@@ -30,6 +30,16 @@ function buildServiceAccount() {
   // Restore newlines
   privateKey = privateKey.replace(/\\n/g, '\n').trim();
 
+  // Safe diagnostics to debug format issues on Render (does not leak secret contents)
+  console.log("--- FIREBASE PRIVATE KEY DIAGNOSTICS ---");
+  console.log(`Raw Env Length: ${FIREBASE_PRIVATE_KEY.length}`);
+  console.log(`Raw Starts With: ${JSON.stringify(FIREBASE_PRIVATE_KEY.substring(0, 30))}`);
+  console.log(`Raw Ends With: ${JSON.stringify(FIREBASE_PRIVATE_KEY.substring(FIREBASE_PRIVATE_KEY.length - 30))}`);
+  console.log(`Cleaned Length: ${privateKey.length}`);
+  console.log(`Cleaned Starts With: ${JSON.stringify(privateKey.substring(0, 30))}`);
+  console.log(`Cleaned Ends With: ${JSON.stringify(privateKey.substring(privateKey.length - 30))}`);
+  console.log("----------------------------------------");
+
   return {
     type: 'service_account',
     project_id: FIREBASE_PROJECT_ID,
