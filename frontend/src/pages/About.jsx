@@ -3,17 +3,24 @@ import API_BASE_URL from '../apiConfig';
 
 const About = () => {
   const [profile, setProfile] = useState(null);
+  const [certifications, setCertifications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedImage, setSelectedImage] = useState(null);
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/api/profile`)
-      .then(res => res.json())
-      .then(data => {
-        setProfile(data);
+    Promise.all([
+      fetch(`${API_BASE_URL}/api/profile`).then(res => res.json()),
+      fetch(`${API_BASE_URL}/api/certifications`).then(res => res.json())
+    ])
+      .then(([profileData, certsData]) => {
+        setProfile(profileData);
+        if (Array.isArray(certsData)) {
+          setCertifications(certsData);
+        }
         setLoading(false);
       })
       .catch(err => {
-        console.error('Error fetching profile:', err);
+        console.error('Error fetching data:', err);
         setLoading(false);
       });
   }, []);
@@ -162,6 +169,63 @@ const About = () => {
           </div>
         </div>
       </section>
+
+      {/* Certifications */}
+      <section className="max-w-7xl mx-auto px-8 py-32">
+        <h2 className="text-4xl font-headline mb-16 text-center">Certifications</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {certifications.length > 0 ? (
+            certifications.map((cert) => (
+              <div key={cert.id} className="p-8 bg-surface-container-low border border-outline-variant/20 rounded-xl flex flex-col h-full transition-all duration-300 hover:border-primary/40">
+                <div className="flex items-center gap-6 mb-8">
+                  <div className="w-20 h-20 shrink-0 bg-surface-container-highest rounded-lg overflow-hidden flex items-center justify-center p-2 border border-outline-variant/10">
+                    {cert.image_url ? (
+                      <img 
+                        alt={cert.title} 
+                        className="w-full h-full object-contain cursor-pointer hover:scale-110 transition-transform duration-300" 
+                        src={cert.image_url} 
+                        onClick={() => setSelectedImage(cert.image_url)}
+                      />
+                    ) : (
+                      <span className="material-symbols-outlined text-4xl text-primary">workspace_premium</span>
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-headline text-on-surface mb-2 leading-tight">{cert.title}</h3>
+                    <p className="text-sm text-on-surface-variant font-light">{cert.issuer}</p>
+                  </div>
+                </div>
+                <p className="text-sm text-on-surface-variant leading-relaxed">{cert.description}</p>
+              </div>
+            ))
+          ) : (
+            <p className="text-center text-on-surface-variant col-span-3">No certifications available.</p>
+          )}
+        </div>
+      </section>
+
+      {/* Image Lightbox Modal */}
+      {selectedImage && (
+        <div 
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-background/90 backdrop-blur-sm p-4 cursor-zoom-out"
+          onClick={() => setSelectedImage(null)}
+        >
+          <div className="relative max-w-5xl max-h-screen animate-in zoom-in-95 duration-200">
+            <button 
+              className="absolute -top-12 right-0 text-on-surface hover:text-primary transition-colors"
+              onClick={() => setSelectedImage(null)}
+            >
+              <span className="material-symbols-outlined text-3xl">close</span>
+            </button>
+            <img 
+              src={selectedImage} 
+              alt="Certification view" 
+              className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl cursor-default"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>
+        </div>
+      )}
     </main>
   );
 };

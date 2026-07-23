@@ -7,6 +7,7 @@ const projectsRouter = require('./routes/projects');
 const contactRouter = require('./routes/contact');
 const authRouter = require('./routes/auth');
 const profileRouter = require('./routes/profile');
+const certificationsRouter = require('./routes/certifications');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -32,6 +33,7 @@ app.use('/api/projects', projectsRouter);
 app.use('/api/contact', contactRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/profile', profileRouter);
+app.use('/api/certifications', certificationsRouter);
 
 // Health check
 app.get('/api/health', (req, res) => {

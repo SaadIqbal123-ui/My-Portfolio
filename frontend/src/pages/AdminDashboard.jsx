@@ -11,6 +11,7 @@ const AdminDashboard = () => {
   const [user, setUser] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [deleteCertConfirm, setDeleteCertConfirm] = useState(null);
 
   // Profile State
   const [profile, setProfile] = useState({
@@ -24,6 +25,14 @@ const AdminDashboard = () => {
     bio: ''
   });
   const [savingProfile, setSavingProfile] = useState(false);
+
+  // Certifications State
+  const [certifications, setCertifications] = useState([]);
+  const [loadingCertifications, setLoadingCertifications] = useState(false);
+  const [newCert, setNewCert] = useState({ title: '', issuer: '', description: '', image_url: '', credential_url: '' });
+  const [editingCert, setEditingCert] = useState(null);
+  const [savingCert, setSavingCert] = useState(false);
+  const [showCertModal, setShowCertModal] = useState(false);
 
   // New Project State
   const [projectForm, setProjectForm] = useState({
@@ -41,29 +50,14 @@ const AdminDashboard = () => {
 
   const navigate = useNavigate();
 
-  useEffect(() => {
-    // Listen to Firebase auth state — redirect to login if signed out
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      if (!firebaseUser) {
-        navigate('/login');
-      } else {
-        setUser(firebaseUser);
-        fetchProjects();
-        fetchProfile();
-      }
-    });
-    return () => unsubscribe();
-  }, [navigate]);
-
   const fetchProjects = async () => {
     setLoading(true);
     try {
       const res = await fetch(`${API_BASE_URL}/api/projects`);
       const data = await res.json();
       
-      // PostgreSQL returns lowercase; we map to UPPERCASE aliases to support your current UI logic
       const mappedData = (Array.isArray(data) ? data : []).map(p => ({
-        ...p, // keep lowercase for the list view
+        ...p,
         id: p.id, 
         TITLE: p.title,
         DESCRIPTION: p.description,
@@ -103,6 +97,38 @@ const AdminDashboard = () => {
       console.error('Error fetching profile:', err);
     }
   };
+
+  const fetchCertifications = async () => {
+    setLoadingCertifications(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/certifications`);
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        setCertifications(data);
+      }
+    } catch (err) {
+      console.error('Error fetching certifications:', err);
+    } finally {
+      setLoadingCertifications(false);
+    }
+  };
+
+  useEffect(() => {
+    // Listen to Firebase auth state — redirect to login if signed out
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      if (!firebaseUser) {
+        navigate('/login');
+      } else {
+        setUser(firebaseUser);
+        fetchProjects();
+        fetchProfile();
+        fetchCertifications();
+      }
+    });
+    return () => unsubscribe();
+  }, [navigate]);
+
+
 
   const handleSaveProject = async (e) => {
     e.preventDefault();
@@ -225,6 +251,70 @@ const AdminDashboard = () => {
       console.error('Error deleting project:', err);
     } finally {
       setDeleteConfirm(null);
+    }
+  };
+
+
+
+  const handleSaveCert = async (e) => {
+    e.preventDefault();
+    setSavingCert(true);
+    try {
+      const currentUser = auth.currentUser;
+      if (!currentUser) throw new Error("Not authenticated");
+      const idToken = await currentUser.getIdToken();
+
+      const isEdit = !!editingCert;
+      const url = isEdit ? `${API_BASE_URL}/api/certifications/${editingCert.id}` : `${API_BASE_URL}/api/certifications`;
+      const method = isEdit ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`
+        },
+        body: JSON.stringify(isEdit ? editingCert : newCert)
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || "Failed to save certification");
+      }
+
+      setShowCertModal(false);
+      setEditingCert(null);
+      setNewCert({ title: '', issuer: '', description: '', image_url: '', credential_url: '' });
+      fetchCertifications();
+    } catch (err) {
+      console.error('Error saving cert:', err);
+      alert(err.message);
+    } finally {
+      setSavingCert(false);
+    }
+  };
+
+  const handleDeleteCert = async (id) => {
+    try {
+      const currentUser = auth.currentUser;
+      if (!currentUser) return;
+      const idToken = await currentUser.getIdToken();
+
+      const res = await fetch(`${API_BASE_URL}/api/certifications/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${idToken}`
+        }
+      });
+      if (res.ok) {
+        fetchCertifications();
+      } else {
+        alert('Failed to delete certification');
+      }
+    } catch (err) {
+      console.error('Error deleting cert:', err);
+    } finally {
+      setDeleteCertConfirm(null);
     }
   };
 
@@ -606,6 +696,99 @@ const AdminDashboard = () => {
                 </section>
               </div>
             </div>
+
+            {/* Certifications & Milestones Section */}
+            <section className="mt-12 bg-[#1c1b1b] rounded-xl p-8 border border-transparent hover:border-[#c0c1ff]/10 transition-colors">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[#c0c1ff]">workspace_premium</span>
+                  <div>
+                    <h2 className="font-headline text-2xl text-[#e5e2e1]">Certifications & Milestones</h2>
+                    <p className="font-body text-xs text-[#c7c4d8]/60 mt-0.5">Manage your credentials, certificates, and professional achievements</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingCert(null);
+                    setNewCert({ title: '', issuer: '', description: '', image_url: '', credential_url: '' });
+                    setShowCertModal(true);
+                  }}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#c0c1ff] to-[#4b4dd8] text-[#1000a9] text-xs font-bold uppercase tracking-wider shadow-lg hover:scale-[1.02] active:scale-95 transition-all"
+                >
+                  <span className="material-symbols-outlined text-sm">add</span>
+                  Add Certification
+                </button>
+              </div>
+
+              {loadingCertifications ? (
+                <div className="text-center py-12 text-[#c7c4d8]">
+                  <span className="animate-pulse font-label text-xs uppercase tracking-widest">Loading certifications...</span>
+                </div>
+              ) : certifications.length === 0 ? (
+                <div className="text-center py-12 bg-[#2a2a2a]/40 rounded-xl border border-[#464555]/20 text-[#c7c4d8]/60 text-sm">
+                  No certifications found in database. Click "Add Certification" to create one.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {certifications.map((cert) => (
+                    <div
+                      key={cert.id}
+                      className="bg-[#2a2a2a] p-6 rounded-xl border border-[#464555]/20 flex flex-col justify-between group hover:border-[#c0c1ff]/40 transition-all shadow-md"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="w-12 h-12 bg-[#1c1b1b] rounded-lg overflow-hidden flex items-center justify-center p-1.5 border border-[#464555]/30">
+                            {cert.image_url ? (
+                              <img src={cert.image_url} alt={cert.title} className="w-full h-full object-contain" />
+                            ) : (
+                              <span className="material-symbols-outlined text-[#c0c1ff]">workspace_premium</span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingCert(cert);
+                                setShowCertModal(true);
+                              }}
+                              className="p-2 text-[#c7c4d8] hover:text-[#c0c1ff] hover:bg-[#353534] rounded-lg transition-colors"
+                              title="Edit"
+                            >
+                              <span className="material-symbols-outlined text-sm">edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteCertConfirm(cert.id)}
+                              className="p-2 text-[#c7c4d8] hover:text-[#ffb4ab] hover:bg-[#353534] rounded-lg transition-colors"
+                              title="Delete"
+                            >
+                              <span className="material-symbols-outlined text-sm">delete</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        <h3 className="font-headline text-lg text-[#e5e2e1] mb-1 font-bold leading-snug">{cert.title}</h3>
+                        <p className="font-label text-[11px] uppercase tracking-wider text-[#ffb783] mb-3">{cert.issuer}</p>
+                        <p className="font-body text-xs text-[#c7c4d8] line-clamp-3 leading-relaxed mb-4">{cert.description}</p>
+                      </div>
+
+                      {cert.credential_url && (
+                        <a
+                          href={cert.credential_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-[11px] text-[#c0c1ff] hover:underline font-label uppercase tracking-widest pt-3 border-t border-[#464555]/20 mt-auto"
+                        >
+                          <span>Verify Credential</span>
+                          <span className="material-symbols-outlined text-xs">open_in_new</span>
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
 
             {/* Footer Action Bar */}
             <div className="mt-16 flex flex-col md:flex-row items-center justify-between gap-6 pt-12 border-t border-[#464555]/20">
@@ -1057,6 +1240,147 @@ const AdminDashboard = () => {
                 Delete
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Cert Confirm Modal */}
+      {deleteCertConfirm && activeTab === 'profile' && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center px-6">
+          <div className="bg-[#201f1f] border border-[#464555]/20 rounded-xl p-10 w-full max-w-md shadow-2xl">
+            <span className="material-symbols-outlined text-4xl text-[#ffb4ab] mb-4 block">warning</span>
+            <h2 className="font-headline text-2xl font-bold text-[#e5e2e1] mb-2">Delete Certification?</h2>
+            <p className="font-body text-[#c7c4d8] mb-8">This action cannot be undone. The certification will be permanently removed from the database.</p>
+            <div className="flex gap-4">
+              <button
+                onClick={() => setDeleteCertConfirm(null)}
+                className="flex-1 py-3 rounded-full border border-[#464555]/30 text-[#c7c4d8] hover:bg-[#2a2a2a] transition-colors font-label text-sm uppercase tracking-widest"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => handleDeleteCert(deleteCertConfirm)}
+                className="flex-1 py-3 rounded-full bg-[#93000a] text-[#ffdad6] hover:bg-[#93000a]/80 transition-colors font-label text-sm uppercase tracking-widest font-bold"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Certification Add/Edit Modal */}
+      {showCertModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#131313]/80 backdrop-blur-md">
+          <div className="bg-[#1c1b1b] border border-[#464555]/30 rounded-2xl p-8 max-w-lg w-full shadow-2xl animate-in fade-in zoom-in duration-200">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="font-headline text-2xl text-[#e5e2e1]">
+                {editingCert ? 'Edit Certification' : 'Add New Certification'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowCertModal(false)}
+                className="text-[#c7c4d8] hover:text-[#e5e2e1] p-1 rounded-lg hover:bg-[#2a2a2a]"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveCert} className="space-y-5">
+              <div className="relative">
+                <label className="absolute -top-2.5 left-4 bg-[#1c1b1b] px-2 font-label text-[10px] uppercase tracking-[0.15em] text-[#c7c4d8]">Title *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. AWS Certified Solutions Architect"
+                  className="w-full bg-[#2a2a2a] border-none rounded-xl py-3.5 px-4 text-xs text-[#e5e2e1] focus:ring-2 focus:ring-[#c0c1ff] outline-none"
+                  value={editingCert ? editingCert.title : newCert.title}
+                  onChange={(e) =>
+                    editingCert
+                      ? setEditingCert({ ...editingCert, title: e.target.value })
+                      : setNewCert({ ...newCert, title: e.target.value })
+                  }
+                />
+              </div>
+
+              <div className="relative">
+                <label className="absolute -top-2.5 left-4 bg-[#1c1b1b] px-2 font-label text-[10px] uppercase tracking-[0.15em] text-[#c7c4d8]">Issuer *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Amazon Web Services"
+                  className="w-full bg-[#2a2a2a] border-none rounded-xl py-3.5 px-4 text-xs text-[#e5e2e1] focus:ring-2 focus:ring-[#c0c1ff] outline-none"
+                  value={editingCert ? editingCert.issuer : newCert.issuer}
+                  onChange={(e) =>
+                    editingCert
+                      ? setEditingCert({ ...editingCert, issuer: e.target.value })
+                      : setNewCert({ ...newCert, issuer: e.target.value })
+                  }
+                />
+              </div>
+
+              <div className="relative">
+                <label className="absolute -top-2.5 left-4 bg-[#1c1b1b] px-2 font-label text-[10px] uppercase tracking-[0.15em] text-[#c7c4d8]">Badge / Image URL</label>
+                <input
+                  type="url"
+                  placeholder="https://..."
+                  className="w-full bg-[#2a2a2a] border-none rounded-xl py-3.5 px-4 text-xs text-[#e5e2e1] focus:ring-2 focus:ring-[#c0c1ff] outline-none"
+                  value={editingCert ? (editingCert.image_url || '') : newCert.image_url}
+                  onChange={(e) =>
+                    editingCert
+                      ? setEditingCert({ ...editingCert, image_url: e.target.value })
+                      : setNewCert({ ...newCert, image_url: e.target.value })
+                  }
+                />
+              </div>
+
+              <div className="relative">
+                <label className="absolute -top-2.5 left-4 bg-[#1c1b1b] px-2 font-label text-[10px] uppercase tracking-[0.15em] text-[#c7c4d8]">Credential Verification URL</label>
+                <input
+                  type="url"
+                  placeholder="https://..."
+                  className="w-full bg-[#2a2a2a] border-none rounded-xl py-3.5 px-4 text-xs text-[#e5e2e1] focus:ring-2 focus:ring-[#c0c1ff] outline-none"
+                  value={editingCert ? (editingCert.credential_url || '') : newCert.credential_url}
+                  onChange={(e) =>
+                    editingCert
+                      ? setEditingCert({ ...editingCert, credential_url: e.target.value })
+                      : setNewCert({ ...newCert, credential_url: e.target.value })
+                  }
+                />
+              </div>
+
+              <div className="relative">
+                <label className="absolute -top-2.5 left-4 bg-[#1c1b1b] px-2 font-label text-[10px] uppercase tracking-[0.15em] text-[#c7c4d8]">Description</label>
+                <textarea
+                  rows="3"
+                  placeholder="Brief summary of skills or achievements..."
+                  className="w-full bg-[#2a2a2a] border-none rounded-xl py-3.5 px-4 text-xs text-[#e5e2e1] focus:ring-2 focus:ring-[#c0c1ff] resize-none outline-none"
+                  value={editingCert ? (editingCert.description || '') : newCert.description}
+                  onChange={(e) =>
+                    editingCert
+                      ? setEditingCert({ ...editingCert, description: e.target.value })
+                      : setNewCert({ ...newCert, description: e.target.value })
+                  }
+                ></textarea>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#464555]/20">
+                <button
+                  type="button"
+                  onClick={() => setShowCertModal(false)}
+                  className="px-6 py-3 rounded-full border border-[#464555]/30 text-[#c7c4d8] text-xs font-bold uppercase tracking-wider hover:bg-[#2a2a2a]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingCert}
+                  className="px-8 py-3 rounded-full bg-gradient-to-r from-[#c0c1ff] to-[#4b4dd8] text-[#1000a9] text-xs font-bold uppercase tracking-wider shadow-lg disabled:opacity-50"
+                >
+                  {savingCert ? 'Saving...' : 'Save Certification'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

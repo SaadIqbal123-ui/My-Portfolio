@@ -51,7 +51,20 @@ CREATE TABLE contacts (
   submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Create Certifications Table
+CREATE TABLE certifications (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  issuer VARCHAR(200) NOT NULL,
+  description TEXT,
+  image_url TEXT,
+  credential_url TEXT,
+  issue_date VARCHAR(100),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Sample Project
 INSERT INTO projects (title, category, description, created_at)
 VALUES ('Project Genesis', 'Web Design', 'The beginning of a new era in digital craftsmanship.', CURRENT_TIMESTAMP);
+
 
