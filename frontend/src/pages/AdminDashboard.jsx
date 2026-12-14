@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from '../firebase';
 import API_BASE_URL from '../apiConfig';
+import Seo from '../components/Seo';
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('projects'); // 'projects', 'contacts', 'profile'
@@ -334,6 +335,7 @@ const AdminDashboard = () => {
 
   return (
     <div className="bg-[#131313] text-[#e5e2e1] font-body min-h-screen">
+      <Seo title="Admin Dashboard" description="Admin dashboard." path="/admin/dashboard" noindex />
       {/* Top App Bar */}
       <header className="fixed top-0 w-full z-50 bg-[#131313]/60 backdrop-blur-md shadow-[0_40px_40px_-15px_rgba(73,75,214,0.06)] flex justify-between items-center px-8 h-20">
         <div className="flex items-center gap-4">

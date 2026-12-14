@@ -8,9 +8,8 @@ const CTA = () => {
           <div className="absolute top-0 right-0 w-1/2 h-full opacity-10 group-hover:opacity-20 transition-opacity">
             <img
               className="w-full h-full object-cover"
-              data-alt="subtle dark texture of crumpled high-quality paper with dramatic lighting"
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAazSuUgvIYrOuSGsujj3K8rsY4EdQ6VKVodBIuX8LRXfM-MGc-RIsk3dlq-xivf0bfSDor2EPqBjYU9p3CbLQExVTpmBDskMZ1_-KPpGMfkoIZQVp9_lYwwc09kF535H3Vc3n-b3DlQGwXSda-t1GTTa3ZCGKgL7d94iRkgrG1CaOG6ixQzRZOWF2FsOYufs3mCkt1B0x7AMUOliUMyXPs10FLpaMW-dhZMx3TQ5-NibTlnsAzvkrLYz-VahYxr75cdUT2SUc1t_Ue"
-              alt="Texture"
+              src="/images/cta-texture.jpg"
+              alt=""
             />
           </div>
           <div className="max-w-3xl relative z-10">

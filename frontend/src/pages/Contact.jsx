@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import API_BASE_URL from '../apiConfig';
+import Seo from '../components/Seo';
 
 const Contact = () => {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '', attachment_link: '' });
@@ -73,6 +74,7 @@ const Contact = () => {
 
   return (
     <main className="pt-32 pb-24 px-8 max-w-7xl mx-auto">
+      <Seo title="Contact M Saad Iqbal | Web & App Development" description="Get in touch with M Saad Iqbal to discuss a web or mobile app project, a collaboration or freelance work." path="/contact" />
       {/* Hero Header */}
       <header className="mb-24 md:ml-24">
         <span className="font-label text-sm uppercase tracking-[0.2em] text-on-surface-variant mb-4 block">

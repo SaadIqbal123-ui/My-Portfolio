@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import API_BASE_URL from '../apiConfig';
+import Seo from '../components/Seo';
 
 // Skeleton loader for loading state
 const CardSkeleton = () => (
@@ -217,6 +218,7 @@ const Projects = () => {
 
   return (
     <main className="pt-32 pb-24 px-8 md:px-24">
+      <Seo title="Projects by M Saad Iqbal | React, Node.js & Flutter" description="A selection of web and mobile projects built by M Saad Iqbal with React, Node.js and Flutter." path="/projects" />
       {/* Header */}
       <header className="mb-20 max-w-4xl">
         <span className="font-label text-on-surface-variant tracking-[0.2rem] uppercase text-xs mb-4 block">

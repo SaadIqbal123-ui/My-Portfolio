@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../firebase';
+import Seo from '../components/Seo';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -48,6 +49,7 @@ const Login = () => {
 
   return (
     <div className="bg-background text-on-background font-body selection:bg-primary/30 min-h-screen flex flex-col">
+      <Seo title="Admin Login" description="Admin login." path="/login" noindex />
       <main className="flex-grow flex items-center justify-center px-6 py-20 relative overflow-hidden">
         {/* Glow Effects */}
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px]"></div>

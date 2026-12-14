@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import API_BASE_URL from '../apiConfig';
+import Seo from '../components/Seo';
 
 const About = () => {
   const [profile, setProfile] = useState(null);
@@ -29,6 +30,7 @@ const About = () => {
 
   return (
     <main className="pt-32 pb-24">
+      <Seo title="About M Saad Iqbal | Full-Stack Developer" description="Background, skills and certifications of M Saad Iqbal, a full-stack developer building web and mobile apps with React, Node.js and Flutter." path="/about" />
       {/* Hero Section */}
       <section className="max-w-7xl mx-auto px-8 mb-32 grid grid-cols-1 lg:grid-cols-12 gap-16 items-end">
         <div className="lg:col-span-8">
@@ -53,7 +55,7 @@ const About = () => {
               <div className="absolute -inset-4 signature-gradient opacity-10 blur-2xl group-hover:opacity-20 transition-opacity duration-700"></div>
               <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-surface-container-highest">
                 <img
-                  alt="Profile"
+                  alt="M Saad Iqbal"
                   className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700 scale-105 hover:scale-100"
                   src={displayAvatar}
                 />
@@ -131,9 +133,9 @@ const About = () => {
           {/* Large card */}
           <div className="md:col-span-2 md:row-span-2 bg-surface-container rounded-xl overflow-hidden relative group">
             <img
-              alt="Architecture"
+              alt=""
               className="w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-1000"
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVSYNi-rT0beOzMyEwBVse_nFdYYkDrSQ4MUEN02uDtKXWYfxtLsT61Oltx9NF3nwqIRtH5wtlIaJZCryFcifs_BsiUIN7XY-IJK6Y4sc2ShF7QSkvPlV12QdE8mC0N_w701VExNMGZdS4hbMJTaWXuR0cLWbrLzx-N9eUeUoaL1fk_3vbuUj41HXLHSymhJpUtop6_Gh185Ftuf8bROPTJdY1FVkcwP5LDPa9LRVeRIQU5qPvNXPKTtXWflXeCc5PlmmLY5BlNCoo"
+              src="/images/competitive-fps.jpg"
             />
             <div className="absolute inset-0 p-8 flex flex-col justify-end bg-gradient-to-t from-background to-transparent">
               <span className="text-primary font-headline text-xl">Competitive FPS</span>
@@ -144,9 +146,9 @@ const About = () => {
           {/* Photography card */}
           <div className="md:col-span-2 bg-surface-container rounded-xl overflow-hidden relative group">
             <img
-              alt="Gym"
+              alt=""
               className="w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-1000"
-              src="https://img.freepik.com/premium-photo/room-transformed-by-dark-wood-gym-aesthetic-ai-generation_724548-27377.jpg"
+              src="/images/gym.jpg"
             />
             <div className="absolute inset-0 p-6 flex flex-col justify-end bg-gradient-to-t from-background to-transparent">
               <span className="text-primary font-headline text-xl">Building consistency, same mindset I apply to coding</span>

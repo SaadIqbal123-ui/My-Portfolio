@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://msiportfolio.netlify.app/sitemap.xml
