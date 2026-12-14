@@ -36,7 +36,7 @@ const Hero = () => {
   const displayAvatar = profile?.avatar_url || 'https://res.cloudinary.com/durgaqq7v/image/upload/v1775323710/portfolio/frerfyyg5xuvxed3rb0s.png';
 
   return (
-    <section className="relative min-h-screen flex items-center pt-24 overflow-hidden">
+    <section className="relative min-h-screen flex items-center pt-28 pb-16 lg:pt-24 lg:pb-0 overflow-hidden">
       <div className="absolute top-[-10%] right-[-5%] w-[600px] h-[600px] bg-primary/20 rounded-full blur-[120px]"></div>
       <div className="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-secondary/10 rounded-full blur-[100px]"></div>
 
@@ -72,7 +72,7 @@ const Hero = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-4 hidden lg:block">
+        <div className="lg:col-span-4 max-w-xs sm:max-w-sm mx-auto w-full lg:max-w-none">
           <div className="relative group">
             <div className="absolute -inset-1 signature-gradient rounded-xl blur opacity-25 group-hover:opacity-40 transition duration-1000"></div>
             <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-surface-container-high">
