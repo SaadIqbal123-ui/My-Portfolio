@@ -24,38 +24,40 @@ const ProjectCard = ({ project, index }) => {
   if (isFirst) {
     return (
       <div className="col-span-12 lg:col-span-8 group">
-        <div className="relative overflow-hidden rounded-xl bg-surface-container-lowest aspect-video cursor-pointer">
-          {project.IMAGE_URL ? (
-            <img
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-80 group-hover:opacity-100"
-              src={project.IMAGE_URL}
-              alt={project.TITLE}
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-surface-container">
-              <span className="material-symbols-outlined text-6xl text-on-surface-variant">folder_open</span>
-            </div>
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-12">
-            <div className="flex flex-wrap gap-3 mb-6">
+        <div className="relative overflow-hidden rounded-xl bg-surface-container-high md:bg-surface-container-lowest md:aspect-video cursor-pointer">
+          <div className="aspect-video md:aspect-auto md:absolute md:inset-0 w-full md:h-full bg-surface-container-lowest overflow-hidden">
+            {project.IMAGE_URL ? (
+              <img
+                className="w-full h-full object-contain md:object-cover transition-transform duration-700 md:group-hover:scale-105 opacity-100 md:opacity-80 md:group-hover:opacity-100"
+                src={project.IMAGE_URL}
+                alt={project.TITLE}
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-surface-container">
+                <span className="material-symbols-outlined text-6xl text-on-surface-variant">folder_open</span>
+              </div>
+            )}
+          </div>
+          <div className="relative md:absolute md:inset-0 md:bg-gradient-to-t md:from-background/90 md:via-transparent md:to-transparent opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6 sm:p-8 md:p-12">
+            <div className="flex flex-wrap gap-2 sm:gap-3 mb-4 md:mb-6">
               {tags.map(tag => (
-                <span key={tag} className="bg-surface-container-highest px-4 py-1 rounded-full text-xs font-label text-on-surface-variant uppercase tracking-wider">
+                <span key={tag} className="bg-surface-container-highest px-3 sm:px-4 py-1 rounded-full text-xs font-label text-on-surface-variant uppercase tracking-wider">
                   {tag}
                 </span>
               ))}
             </div>
-            <div className="flex justify-between items-end">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-4">
               <div>
-                <h3 className="text-4xl font-headline font-bold mb-2">{project.TITLE}</h3>
-                <p className="text-on-surface-variant text-lg max-w-md">{project.DESCRIPTION}</p>
+                <h3 className="text-2xl sm:text-3xl md:text-4xl font-headline font-bold mb-2">{project.TITLE}</h3>
+                <p className="text-on-surface-variant text-sm sm:text-base md:text-lg max-w-md line-clamp-3 md:line-clamp-none">{project.DESCRIPTION}</p>
               </div>
-              <div className="flex">
+              <div className="flex shrink-0">
                 {project.LIVE_URL && (
                   <a
                     href={project.LIVE_URL}
                     target="_blank"
                     rel="noreferrer"
-                    className="signature-gradient w-12 h-12 rounded-full flex items-center justify-center text-on-primary shrink-0 ml-4"
+                    className="signature-gradient w-11 h-11 md:w-12 md:h-12 rounded-full flex items-center justify-center text-on-primary shrink-0 sm:ml-4"
                   >
                     <span className="material-symbols-outlined">arrow_outward</span>
                   </a>
@@ -65,7 +67,7 @@ const ProjectCard = ({ project, index }) => {
                     href={project.GITHUB_URL}
                     target="_blank"
                     rel="noreferrer"
-                    className="bg-surface-container-highest w-12 h-12 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors ml-4"
+                    className="bg-surface-container-highest w-11 h-11 md:w-12 md:h-12 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors ml-3 sm:ml-4"
                   >
                     <span className="material-symbols-outlined">code</span>
                   </a>
@@ -81,31 +83,31 @@ const ProjectCard = ({ project, index }) => {
   if (isHorizontal) {
     return (
       <div className="col-span-12 lg:col-span-8 group">
-        <div className="bg-surface-container-low rounded-xl overflow-hidden flex flex-col md:flex-row h-full transition-colors duration-300 group-hover:bg-surface-container-high">
-          <div className="md:w-1/2 overflow-hidden min-h-[280px]">
+        <div className="bg-surface-container-high md:bg-surface-container-low rounded-xl overflow-hidden flex flex-col md:flex-row h-full transition-colors duration-300 md:group-hover:bg-surface-container-high">
+          <div className="md:w-1/2 overflow-hidden aspect-video md:aspect-auto md:min-h-[280px] bg-surface-container-lowest">
             {project.IMAGE_URL ? (
               <img
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                className="w-full h-full object-contain md:object-cover transition-transform duration-700 md:group-hover:scale-110"
                 src={project.IMAGE_URL}
                 alt={project.TITLE}
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-surface-container min-h-[280px]">
+              <div className="w-full h-full flex items-center justify-center bg-surface-container min-h-[220px] md:min-h-[280px]">
                 <span className="material-symbols-outlined text-6xl text-on-surface-variant">folder_open</span>
               </div>
             )}
           </div>
-          <div className="md:w-1/2 p-12 flex flex-col justify-center">
+          <div className="md:w-1/2 p-6 sm:p-8 md:p-12 flex flex-col justify-center">
             <span className="font-label text-secondary tracking-widest uppercase text-xs mb-2">{project.CATEGORY}</span>
-            <h3 className="text-3xl font-headline font-bold mb-6 leading-tight">{project.TITLE}</h3>
-            <p className="text-on-surface-variant mb-8 text-lg">{project.DESCRIPTION}</p>
-            <div className="flex gap-4 flex-wrap">
+            <h3 className="text-2xl sm:text-3xl font-headline font-bold mb-4 md:mb-6 leading-tight">{project.TITLE}</h3>
+            <p className="text-on-surface-variant mb-6 md:mb-8 text-base sm:text-lg">{project.DESCRIPTION}</p>
+            <div className="flex gap-3 sm:gap-4 flex-wrap">
               {project.LIVE_URL && (
                 <a
                   href={project.LIVE_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="signature-gradient px-8 py-3 rounded-full text-on-primary font-label text-xs tracking-widest uppercase font-bold transition-transform active:scale-95"
+                  className="signature-gradient px-6 sm:px-8 py-3 rounded-full text-on-primary font-label text-xs tracking-widest uppercase font-bold transition-transform active:scale-95"
                 >
                   View Live
                 </a>
@@ -115,7 +117,7 @@ const ProjectCard = ({ project, index }) => {
                   href={project.GITHUB_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="border border-outline-variant/20 px-8 py-3 rounded-full text-on-surface font-label text-xs tracking-widest uppercase hover:bg-surface-container-highest transition-colors"
+                  className="border border-outline-variant/20 px-6 sm:px-8 py-3 rounded-full text-on-surface font-label text-xs tracking-widest uppercase hover:bg-surface-container-highest transition-colors"
                 >
                   GitHub
                 </a>
@@ -130,11 +132,11 @@ const ProjectCard = ({ project, index }) => {
   // Default: tall/small card
   return (
     <div className="col-span-12 md:col-span-6 lg:col-span-4 group">
-      <div className="bg-surface-container-low p-8 rounded-xl h-full flex flex-col transition-colors duration-300 group-hover:bg-surface-container-high">
-        <div className="relative overflow-hidden rounded-lg aspect-[4/3] mb-8">
+      <div className="bg-surface-container-high md:bg-surface-container-low p-6 sm:p-8 rounded-xl h-full flex flex-col transition-colors duration-300 md:group-hover:bg-surface-container-high">
+        <div className="relative overflow-hidden rounded-lg aspect-[4/3] mb-6 sm:mb-8 bg-surface-container-lowest">
           {project.IMAGE_URL ? (
             <img
-              className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
+              className="w-full h-full object-contain md:object-cover grayscale-0 md:grayscale md:group-hover:grayscale-0 transition-all duration-700"
               src={project.IMAGE_URL}
               alt={project.TITLE}
             />
@@ -217,23 +219,23 @@ const Projects = () => {
   }, []);
 
   return (
-    <main className="pt-32 pb-24 px-8 md:px-24">
+    <main className="pt-28 md:pt-32 pb-20 md:pb-24 px-4 sm:px-8 md:px-24">
       <Seo title="Projects by M Saad Iqbal | React, Node.js & Flutter" description="A selection of web and mobile projects built by M Saad Iqbal with React, Node.js and Flutter." path="/projects" />
       {/* Header */}
-      <header className="mb-20 max-w-4xl">
+      <header className="mb-12 md:mb-20 max-w-4xl">
         <span className="font-label text-on-surface-variant tracking-[0.2rem] uppercase text-xs mb-4 block">
           Archive
         </span>
-        <h1 className="text-6xl md:text-8xl font-headline font-bold tracking-tighter leading-tight mb-8">
+        <h1 className="text-5xl sm:text-6xl md:text-8xl font-headline font-bold tracking-tighter leading-tight mb-6 md:mb-8">
           Selected <span className="text-primary italic">Works</span>
         </h1>
-        <p className="text-xl md:text-2xl text-on-surface-variant font-light leading-relaxed max-w-2xl">
+        <p className="text-lg sm:text-xl md:text-2xl text-on-surface-variant font-light leading-relaxed max-w-2xl">
           A curated anthology of digital experiences, focusing on high-contrast aesthetics and editorial storytelling through code.
         </p>
       </header>
 
       {/* Project Grid */}
-      <section className="grid grid-cols-12 gap-8">
+      <section className="grid grid-cols-12 gap-6 md:gap-8">
         {loading && (
           <>
             <div className="col-span-12 lg:col-span-8"><CardSkeleton /></div>
