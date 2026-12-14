@@ -23,6 +23,8 @@ services:
         sync: false   # Set this manually in Render dashboard
       - key: EMAIL_PASS
         sync: false   # Set this manually in Render dashboard
+      - key: RESEND_API_KEY
+        sync: false   # Recommended: Resend HTTPS API key for reliable email delivery on Render
       # Firebase credentials (choose one approach):
       # Option A: Full JSON string
       - key: FIREBASE_SERVICE_ACCOUNT_KEY
